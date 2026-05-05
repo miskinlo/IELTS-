@@ -685,6 +685,7 @@ function speakLine(line, generation, callback) {
     };
 
     utterance.onerror = () => {
+        if (generation !== state.listening.playbackGeneration) return;
         const speed = state.listening.speed === 'slow' ? 2500 : 1500;
         state.listening.playbackTimeout = setTimeout(callback, speed);
     };
