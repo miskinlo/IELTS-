@@ -7,7 +7,7 @@ let state = {
     currentSection: 'dashboard',
     grammar: { category: 'tenses', currentQ: 0, answers: [], timer: null, seconds: 0, quizActive: false },
     vocabulary: { category: 'academic', currentIndex: 0, flipped: false, learned: [], reviewing: [] },
-    listening: { currentScenario: null, conversationIndex: 0, playing: false, speed: 'slow', answers: {} },
+    listening: { currentScenario: null, conversationIndex: 0, playing: false, speed: 'slow', answers: {}, ttsEnabled: true, playbackTimeout: null, playbackGeneration: 0 },
     reading: { currentPassage: null, startTime: null, timerInterval: null, answers: {} }
 };
 
@@ -20,7 +20,41 @@ document.addEventListener('DOMContentLoaded', () => {
     setupNavigation();
     setupCategoryButtons();
     updateDashboard();
+    loadTTSSetting();
+    renderResources();
+
+    // Load speech synthesis voices
+    if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
 });
+
+function loadTTSSetting() {
+    const saved = localStorage.getItem('ielts_tts');
+    state.listening.ttsEnabled = saved !== '0';
+    updateTTSButton();
+}
+
+function renderResources() {
+    const container = document.getElementById('resources-content');
+    if (!container || typeof LEARNING_RESOURCES === 'undefined') return;
+
+    container.innerHTML = LEARNING_RESOURCES.map(cat => `
+        <div class="resource-category">
+            <h3>${cat.category}</h3>
+            <div class="resource-list">
+                ${cat.resources.map(r => `
+                    <a href="${r.url}" target="_blank" rel="noopener" class="resource-card">
+                        <div class="resource-name">${r.name}</div>
+                        <div class="resource-desc">${r.description}</div>
+                        <span class="resource-link">Visit →</span>
+                    </a>
+                `).join('')}
+            </div>
+        </div>
+    `).join('');
+}
 
 function setupNavigation() {
     const links = document.querySelectorAll('.nav-links a');
@@ -556,11 +590,12 @@ function updateVocabStats() {
 // ============================================================
 
 function loadListeningScenario(index) {
-    // Cancel any active playback timeout
+    // Cancel any active playback timeout and TTS
     if (state.listening.playbackTimeout) {
         clearTimeout(state.listening.playbackTimeout);
         state.listening.playbackTimeout = null;
     }
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     state.listening.playbackGeneration = (state.listening.playbackGeneration || 0) + 1;
     state.listening.currentScenario = index;
     state.listening.conversationIndex = 0;
@@ -590,7 +625,7 @@ function playConversation() {
     document.getElementById('play-btn').textContent = '⏸️ Playing...';
     document.getElementById('play-btn').disabled = true;
 
-    const speed = state.listening.speed === 'slow' ? 2500 : 1500;
+    const useTTS = state.listening.ttsEnabled && 'speechSynthesis' in window;
 
     function showNextLine() {
         if (currentGeneration !== state.listening.playbackGeneration) return;
@@ -616,10 +651,59 @@ function playConversation() {
         display.scrollTop = display.scrollHeight;
 
         state.listening.conversationIndex++;
-        state.listening.playbackTimeout = setTimeout(showNextLine, speed);
+
+        if (useTTS) {
+            speakLine(line, currentGeneration, showNextLine);
+        } else {
+            const speed = state.listening.speed === 'slow' ? 2500 : 1500;
+            state.listening.playbackTimeout = setTimeout(showNextLine, speed);
+        }
     }
 
     showNextLine();
+}
+
+// Text-to-Speech engine
+function speakLine(line, generation, callback) {
+    if (generation !== state.listening.playbackGeneration) return;
+
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(line.text);
+    utterance.lang = 'en-GB';
+    utterance.rate = state.listening.speed === 'slow' ? 0.8 : 1.0;
+    utterance.pitch = line.speaker === 'Woman' || line.speaker === 'Customer' || line.speaker === 'Visitor' || line.speaker === 'Caller' ? 1.2 : 0.9;
+
+    // Try to pick a suitable voice
+    const voices = window.speechSynthesis.getVoices();
+    const enVoice = voices.find(v => v.lang.startsWith('en-GB')) || voices.find(v => v.lang.startsWith('en'));
+    if (enVoice) utterance.voice = enVoice;
+
+    utterance.onend = () => {
+        if (generation !== state.listening.playbackGeneration) return;
+        const pause = state.listening.speed === 'slow' ? 800 : 400;
+        state.listening.playbackTimeout = setTimeout(callback, pause);
+    };
+
+    utterance.onerror = () => {
+        const speed = state.listening.speed === 'slow' ? 2500 : 1500;
+        state.listening.playbackTimeout = setTimeout(callback, speed);
+    };
+
+    window.speechSynthesis.speak(utterance);
+}
+
+function toggleTTS() {
+    state.listening.ttsEnabled = !state.listening.ttsEnabled;
+    localStorage.setItem('ielts_tts', state.listening.ttsEnabled ? '1' : '0');
+    updateTTSButton();
+}
+
+function updateTTSButton() {
+    const btn = document.getElementById('tts-toggle');
+    if (btn) {
+        btn.classList.toggle('active', state.listening.ttsEnabled);
+        btn.textContent = state.listening.ttsEnabled ? '🔊 Voice ON' : '🔇 Voice OFF';
+    }
 }
 
 function showTranscript() {
