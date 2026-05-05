@@ -25,6 +25,7 @@
             <li><a href="#" data-section="listening">Listening</a></li>
             <li><a href="#" data-section="reading">Reading</a></li>
             <li><a href="#" data-section="scores">Scores</a></li>
+            <li><a href="#" data-section="resources">Resources</a></li>
         </ul>
     </nav>
 
@@ -200,12 +201,15 @@
                     <button class="scenario-btn" data-scenario="2">🚗 Car Rental</button>
                     <button class="scenario-btn" data-scenario="3">🏥 Doctor Appointment</button>
                     <button class="scenario-btn" data-scenario="4">📦 Delivery Service</button>
+                    <button class="scenario-btn" data-scenario="5">📚 Library Membership</button>
+                    <button class="scenario-btn" data-scenario="6">🏋️ Gym Membership</button>
                 </div>
 
                 <div class="conversation-box hidden" id="conversation-box">
                     <div class="conversation-controls">
                         <button class="btn-primary" id="play-btn" onclick="playConversation()">▶️ Play Conversation</button>
                         <button class="btn-secondary" onclick="showTranscript()">📄 Show Transcript</button>
+                        <button class="btn-tts active" id="tts-toggle" onclick="toggleTTS()">🔊 Voice ON</button>
                         <span class="speed-control">
                             Speed: <button class="speed-btn active" data-speed="slow">Slow</button>
                             <button class="speed-btn" data-speed="normal">Normal</button>
@@ -244,9 +248,10 @@
             <p class="subtitle">IELTS-style reading passages</p>
 
             <div class="reading-selector">
-                <button class="reading-btn" data-passage="0">📖 Passage 1: Technology</button>
-                <button class="reading-btn" data-passage="1">📖 Passage 2: Environment</button>
-                <button class="reading-btn" data-passage="2">📖 Passage 3: Education</button>
+                <button class="reading-btn" data-passage="0">📖 Passage 1: Smartphones</button>
+                <button class="reading-btn" data-passage="1">📖 Passage 2: Climate & Wildlife</button>
+                <button class="reading-btn" data-passage="2">📖 Passage 3: Public Libraries</button>
+                <button class="reading-btn" data-passage="3">📖 Passage 4: Science of Sleep</button>
             </div>
 
             <div class="reading-container hidden" id="reading-container">
@@ -347,8 +352,51 @@
         </div>
     </section>
 
+    <!-- Resources Section -->
+    <section id="resources" class="section">
+        <div class="container">
+            <h1>Learning Resources</h1>
+            <p class="subtitle">Curated external resources to complement your IELTS preparation</p>
+            <div class="resources-intro">
+                <p>These resources are sourced from official IELTS partners and trusted English learning platforms. Use them alongside this app for comprehensive preparation.</p>
+            </div>
+            <div id="resources-content" class="resources-content"></div>
+
+            <div class="resources-tips">
+                <h2>📌 Study Tips for Beginners</h2>
+                <div class="tips-grid">
+                    <div class="tip-card">
+                        <h3>🎯 Set Daily Goals</h3>
+                        <p>Practice for at least 30 minutes every day. Consistency is more important than intensity.</p>
+                    </div>
+                    <div class="tip-card">
+                        <h3>📖 Read in English Daily</h3>
+                        <p>Start with short articles from BBC or News in Levels. Gradually increase difficulty.</p>
+                    </div>
+                    <div class="tip-card">
+                        <h3>🎧 Listen Actively</h3>
+                        <p>Listen to podcasts or watch videos in English. Use subtitles at first, then try without.</p>
+                    </div>
+                    <div class="tip-card">
+                        <h3>📝 Keep a Vocabulary Journal</h3>
+                        <p>Write down 5 new words daily with examples. Review them weekly.</p>
+                    </div>
+                    <div class="tip-card">
+                        <h3>🗣️ Practice Speaking</h3>
+                        <p>Record yourself answering IELTS-style questions. Listen back and improve.</p>
+                    </div>
+                    <div class="tip-card">
+                        <h3>⏱️ Simulate Test Conditions</h3>
+                        <p>Practice under timed conditions to build speed and reduce test anxiety.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <footer class="main-footer">
         <p>IELTS Beginner Practice &copy; 2025 — Built for Ahmad Baehaqi</p>
+        <p class="footer-note">References: British Council, Cambridge English, IDP Education, BBC Learning English</p>
     </footer>
 
     <script src="data.js"></script>
